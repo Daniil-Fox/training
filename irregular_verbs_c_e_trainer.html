@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#315c9b">
+<title>Неправильные глаголы C–E</title>
+<style>
+:root{--blue:#315c9b;--blue2:#eaf1ff;--ink:#17243a;--muted:#66748a;--line:#dce3ee;--bg:#f4f7fb;--green:#16784b;--red:#b33b43}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:linear-gradient(135deg,#244779,#477bc1);color:white;padding:22px 18px 20px}
+header h1{font-size:clamp(23px,6vw,32px);margin:0 0 5px}header p{margin:0;color:#e5edfb}
+main{max-width:760px;margin:auto;padding:16px 13px 40px}
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:0 0 15px}
+.tab{border:1px solid var(--line);border-radius:12px;background:white;padding:11px 5px;font-weight:650;color:var(--ink);font-size:14px}
+.tab.active{background:var(--blue);border-color:var(--blue);color:white}
+.panel{background:white;border:1px solid var(--line);border-radius:17px;padding:17px;box-shadow:0 4px 18px #243a5a0b}
+h2{font-size:21px;margin:0 0 6px}.sub{color:var(--muted);margin:0 0 15px;font-size:14px}
+button,select,input{font:inherit}button{cursor:pointer}
+.primary,.secondary,.choice{border:0;border-radius:12px;padding:12px 15px;font-weight:650}
+.primary{background:var(--blue);color:white}.secondary{background:var(--blue2);color:var(--blue)}
+.row{display:flex;gap:9px;flex-wrap:wrap;align-items:center}.row>*{flex:1}
+.flash{min-height:220px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;background:#f8faff;border:1px solid var(--line);border-radius:16px;padding:20px;margin:12px 0}
+.flash .word{font-size:32px;font-weight:800;letter-spacing:.2px}.flash .forms{font-size:19px;margin:7px 0;color:#31415b}.flash .translation{font-size:18px;color:var(--muted)}
+.big{font-size:25px;font-weight:750;margin:12px 0}
+.progress{height:8px;background:#e8edf5;border-radius:20px;overflow:hidden;margin:12px 0}.progress span{display:block;height:100%;background:#4b83ca;width:0}
+.options{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:13px 0}
+.choice{background:#f2f5fa;border:1px solid var(--line);text-align:left;color:var(--ink);min-height:54px}
+.choice:disabled{opacity:1}.choice.good{background:#e5f6ed;border-color:#86c9a5;color:#145d3b}.choice.bad{background:#fff0f0;border-color:#e5a0a4;color:#9c252d}
+input[type=text]{width:100%;border:1px solid #cbd5e3;border-radius:11px;padding:13px 12px;font-size:18px;outline-color:var(--blue);margin:7px 0}
+label{font-weight:650;font-size:14px}.field{margin:12px 0}
+.feedback{min-height:27px;font-weight:650;margin:8px 0}.ok{color:var(--green)}.no{color:var(--red)}
+.small{font-size:13px;color:var(--muted)}.list{width:100%;border-collapse:collapse;font-size:15px}.list th,.list td{padding:9px 7px;border-bottom:1px solid var(--line);text-align:left}.list th{color:var(--muted);font-size:12px;text-transform:uppercase}
+.wordlist{max-height:420px;overflow:auto}.pill{display:inline-block;background:var(--blue2);color:var(--blue);border-radius:99px;padding:3px 9px;font-size:12px}
+.hidden{display:none!important}.score{font-weight:750;color:var(--blue)}
+@media(max-width:420px){.options{grid-template-columns:1fr}.tab{font-size:12px;padding:10px 2px}.panel{padding:14px}}
+</style>
+</head>
+<body>
+<header><h1>Неправильные глаголы C–E</h1><p>Тренажёр по словам с фотографии · 14 глаголов</p></header>
+<main>
+<nav aria-label="Режимы">
+<button class="tab active" data-tab="cards">Карточки</button>
+<button class="tab" data-tab="match">Сопоставление</button>
+<button class="tab" data-tab="quiz">Выбрать форму</button>
+<button class="tab" data-tab="write">Написать</button>
+<button class="tab" data-tab="list">Список слов</button>
+<button class="tab" data-tab="mixed">Повторение</button>
+</nav>
+
+<section id="cards" class="panel">
+<h2>Карточки для запоминания</h2><p class="sub">Сначала вспомни формы, затем нажми «Показать ответ». Перелистывай карточки.</p>
+<div class="row"><span class="pill" id="cardCount">1 / 14</span><span class="small" id="cardKnown">Запомнил: 0</span><span class="spacer"></span><button class="secondary" id="shuffle">Перемешать</button></div>
+<div class="flash"><div class="word" id="cardWord">can</div><div class="translation hidden" id="cardTranslation">мочь, уметь</div><div class="forms hidden" id="cardForms">could — been able to</div><div class="small hidden" id="cardHint">Инфинитив · Past Simple · причастие</div></div>
+<div class="row"><button class="secondary" id="prevCard">← Назад</button><button class="primary" id="reveal">Показать ответ</button><button class="secondary" id="nextCard">Далее →</button></div>
+<div class="row" style="margin-top:12px"><button class="secondary" id="known">✓ Знаю</button><button class="secondary" id="again">↻ Повторить</button></div>
+</section>
+
+<section id="match" class="panel hidden">
+<h2>Сопоставь перевод и форму</h2><p class="sub">Выбери правильный английский глагол для русского перевода.</p>
+<div class="row"><span class="pill" id="matchCount">Раунд 1</span><span class="score" id="matchScore">0 верно</span></div>
+<div class="big" id="matchPrompt">мочь, уметь</div><div class="options" id="matchOptions"></div><div class="feedback" id="matchFeedback" aria-live="polite"></div>
+<button class="primary" id="nextMatch">Следующее задание</button>
+</section>
+
+<section id="quiz" class="panel hidden">
+<h2>Выбери правильную форму</h2><p class="sub">Вопросы чередуют Past Simple и Past Participle.</p>
+<div class="pill" id="quizType">Past Simple</div><div class="big" id="quizPrompt">can → ?</div>
+<div class="options" id="quizOptions"></div><div class="feedback" id="quizFeedback" aria-live="polite"></div>
+<button class="primary" id="nextQuiz">Следующий вопрос</button>
+</section>
+
+<section id="write" class="panel hidden">
+<h2>Напиши формы с клавиатуры</h2><p class="sub">Впиши английские формы. Можно использовать клавиатуру телефона. Регистр букв не важен.</p>
+<div class="pill" id="writeCount">Задание 1</div><div class="big" id="writePrompt">мочь, уметь</div>
+<div class="field"><label for="baseInput">1. Начальная форма (Infinitive)</label><input id="baseInput" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="например, can"></div>
+<div class="field"><label for="pastInput">2. Past Simple</label><input id="pastInput" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="форма прошедшего времени"></div>
+<div class="field"><label for="partInput">3. Past Participle</label><input id="partInput" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="третья форма"></div>
+<div class="feedback" id="writeFeedback" aria-live="polite"></div>
+<div class="row"><button class="primary" id="checkWrite">Проверить</button><button class="secondary" id="nextWrite">Следующий глагол</button></div>
+<div class="small" id="writeAnswer"></div>
+</section>
+
+<section id="list" class="panel hidden">
+<h2>Все слова из выбранного диапазона</h2><p class="sub">C–E: от can до eat. Формы и переводы приведены для повторения.</p>
+<div class="wordlist"><table class="list"><thead><tr><th>Infinitive</th><th>Past Simple</th><th>Past Participle</th><th>Перевод</th></tr></thead><tbody id="wordRows"></tbody></table></div>
+</section>
+
+<section id="mixed" class="panel hidden">
+<h2>Смешанное повторение</h2><p class="sub">Случайный вопрос: перевод, вторая или третья форма.</p>
+<div class="row"><span class="pill" id="mixedCount">Вопрос 1</span><span class="score" id="mixedScore">0 верно</span></div>
+<div class="big" id="mixedPrompt">Загрузка…</div><div class="options" id="mixedOptions"></div><div class="feedback" id="mixedFeedback" aria-live="polite"></div>
+<button class="primary" id="nextMixed">Дальше</button>
+</section>
+<p class="small" style="text-align:center;margin:18px 0 0">Прогресс хранится только пока открыта эта страница. Для работы интернет не нужен.</p>
+</main>
+<script>
+const verbs=[
+{b:"can",p:"could",pp:"been able to",ru:"мочь, уметь"},
+{b:"catch",p:"caught",pp:"caught",ru:"ловить, поймать"},
+{b:"choose",p:"chose",pp:"chosen",ru:"выбирать, выбрать"},
+{b:"come",p:"came",pp:"come",ru:"приходить, приходить сюда"},
+{b:"cost",p:"cost",pp:"cost",ru:"стоить"},
+{b:"cut",p:"cut",pp:"cut",ru:"резать, разрезать"},
+{b:"deal",p:"dealt",pp:"dealt",ru:"иметь дело; раздавать"},
+{b:"dig",p:"dug",pp:"dug",ru:"копать"},
+{b:"do",p:"did",pp:"done",ru:"делать"},
+{b:"draw",p:"drew",pp:"drawn",ru:"рисовать; тянуть"},
+{b:"dream",p:"dreamt (dreamed)",pp:"dreamt (dreamed)",ru:"мечтать; видеть сон"},
+{b:"drink",p:"drank",pp:"drunk",ru:"пить"},
+{b:"drive",p:"drove",pp:"driven",ru:"водить машину"},
+{b:"eat",p:"ate",pp:"eaten",ru:"есть, кушать"}
+];
+const $=id=>document.getElementById(id);
+const norm=s=>s.trim().toLowerCase().replace(/\s+/g," ");
+const variants=s=>s.split(" (").map(x=>x.replace(/[()]/g,"").trim());
+function accepted(user,answer){return variants(answer).some(x=>norm(user)===norm(x))}
+function shuffled(a){return [...a].sort(()=>Math.random()-.5)}
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+document.querySelectorAll(".tab").forEach(btn=>btn.addEventListener("click",()=>{
+ document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===btn));
+ document.querySelectorAll("main section").forEach(x=>x.classList.toggle("hidden",x.id!==btn.dataset.tab));
+}));
+$("wordRows").innerHTML=verbs.map(v=>`<tr><td><b>${v.b}</b></td><td>${v.p}</td><td>${v.pp}</td><td>${v.ru}</td></tr>`).join("");
+// Flashcards
+let deck=verbs.map((_,i)=>i),ci=0,revealed=false,known=new Set();
+function showCard(){let v=verbs[deck[ci]];$("cardWord").textContent=v.b;$("cardTranslation").textContent=v.ru;$("cardForms").textContent=v.p+" — "+v.pp;$("cardCount").textContent=(ci+1)+" / "+deck.length;$("cardKnown").textContent="Запомнил: "+known.size+" / 14";revealed=false;["cardTranslation","cardForms","cardHint"].forEach(id=>$(id).classList.add("hidden"));$("reveal").textContent="Показать ответ";}
+$("reveal").onclick=()=>{revealed=!revealed;["cardTranslation","cardForms","cardHint"].forEach(id=>$(id).classList.toggle("hidden",!revealed));$("reveal").textContent=revealed?"Скрыть ответ":"Показать ответ"};
+$("prevCard").onclick=()=>{ci=(ci-1+deck.length)%deck.length;showCard()};
+$("nextCard").onclick=()=>{ci=(ci+1)%deck.length;showCard()};
+$("shuffle").onclick=()=>{deck=shuffled(deck);ci=0;showCard()};
+$("known").onclick=()=>{known.add(deck[ci]);$("cardKnown").textContent="Запомнил: "+known.size+" / 14";ci=(ci+1)%deck.length;showCard()};
+$("again").onclick=()=>{known.delete(deck[ci]);ci=(ci+1)%deck.length;showCard()};showCard();
+// Match
+let mi=0,ms=0,mv=null,mLocked=false;
+function newMatch(){mv=pick(verbs);mLocked=false;$("matchPrompt").textContent=mv.ru;$("matchCount").textContent="Раунд "+mi;$("matchScore").textContent=ms+" верно";$("matchFeedback").textContent="";let opts=shuffled([mv,...shuffled(verbs.filter(v=>v!==mv)).slice(0,3)]);$("matchOptions").innerHTML=opts.map(v=>`<button class="choice">${v.b}</button>`).join("");[...$("matchOptions").children].forEach(btn=>btn.onclick=()=>{if(mLocked)return;mLocked=true;let good=btn.textContent===mv.b;if(good){ms++;btn.classList.add("good");$("matchFeedback").textContent="Верно!";$("matchFeedback").className="feedback ok"}else{btn.classList.add("bad");$("matchFeedback").textContent="Правильный ответ: "+mv.b;$("matchFeedback").className="feedback no";[...$("matchOptions").children].find(x=>x.textContent===mv.b).classList.add("good")}mi++;$("matchScore").textContent=ms+" верно";});}
+$("nextMatch").onclick=newMatch;newMatch();
+// Multiple choice forms
+let qv,qform,qlocked=false;
+function newQuiz(){qv=pick(verbs);qform=Math.random()<.5?"p":"pp";qlocked=false;$("quizType").textContent=qform==="p"?"Past Simple":"Past Participle";$("quizPrompt").textContent=qv.b+" → ?";$("quizFeedback").textContent="";let correct=qform==="p"?qv.p:qv.pp;let answers=[correct,...shuffled(verbs.map(v=>qform==="p"?v.p:v.pp).filter(x=>x!==correct))].slice(0,4);answers=shuffled([...new Set(answers)]);$("quizOptions").innerHTML=answers.map(a=>`<button class="choice">${a}</button>`).join("");[...$("quizOptions").children].forEach(btn=>btn.onclick=()=>{if(qlocked)return;qlocked=true;let ok=accepted(btn.textContent,correct);btn.classList.add(ok?"good":"bad");if(!ok)[...$("quizOptions").children].find(x=>accepted(x.textContent,correct))?.classList.add("good");$("quizFeedback").textContent=ok?"Правильно!":"Верный ответ: "+correct;$("quizFeedback").className="feedback "+(ok?"ok":"no")});}
+$("nextQuiz").onclick=newQuiz;newQuiz();
+// Typing
+let wi=0,wv;
+function newWrite(){wv=pick(verbs);$("writePrompt").textContent=wv.ru;$("writeCount").textContent="Глагол "+(wi+1);["baseInput","pastInput","partInput"].forEach(id=>$(id).value="");$("writeFeedback").textContent="";$("writeFeedback").className="feedback";$("writeAnswer").textContent="";wi++;$("baseInput").focus();}
+$("checkWrite").onclick=()=>{let answers=[$("baseInput").value,$("pastInput").value,$("partInput").value],correct=[wv.b,wv.p,wv.pp];let results=answers.map((a,i)=>accepted(a,correct[i]));$("writeFeedback").textContent=results.every(Boolean)?"Отлично! Все три формы верны.":`Верно: ${results.filter(Boolean).length} из 3. Проверь подсказку ниже.`;$("writeFeedback").className="feedback "+(results.every(Boolean)?"ok":"no");$("writeAnswer").textContent=correct.map((x,i)=>(i+1)+". "+x+(results[i]?" ✓":"")).join("   ·   ");};
+$("nextWrite").onclick=newWrite;newWrite();
+// Mixed
+let xi=0,xs=0,xv,xtype,xanswer,xlocked=false;
+function newMixed(){xv=pick(verbs);xtype=pick(["ru","p","pp"]);xlocked=false;let prompt,answer;if(xtype==="ru"){prompt=`Как будет «${xv.ru}» по-английски?`;answer=xv.b}else if(xtype==="p"){prompt=`${xv.b} — Past Simple?`;answer=xv.p}else{prompt=`${xv.b} — Past Participle?`;answer=xv.pp}xanswer=answer;$("mixedPrompt").textContent=prompt;$("mixedCount").textContent="Вопрос "+(xi+1);$("mixedScore").textContent=xs+" верно";$("mixedFeedback").textContent="";let candidates=shuffled([answer,...shuffled(verbs.flatMap(v=>xtype==="ru"?[v.b]:xtype==="p"?[v.p]:[v.pp]).filter(x=>!accepted(x,answer))).slice(0,3)]);candidates=[...new Set(candidates)].slice(0,4);while(candidates.length<4)candidates.push(pick(verbs).b);candidates=shuffled(candidates);$("mixedOptions").innerHTML=candidates.map(a=>`<button class="choice">${a}</button>`).join("");[...$("mixedOptions").children].forEach(btn=>btn.onclick=()=>{if(xlocked)return;xlocked=true;let ok=accepted(btn.textContent,xanswer);if(ok){xs++;btn.classList.add("good")}else{btn.classList.add("bad");[...$("mixedOptions").children].find(b=>accepted(b.textContent,xanswer))?.classList.add("good")}$("mixedFeedback").textContent=ok?"Верно!":"Правильный ответ: "+xanswer;$("mixedFeedback").className="feedback "+(ok?"ok":"no");xi++;$("mixedScore").textContent=xs+" верно";});}
+$("nextMixed").onclick=newMixed;newMixed();
+</script>
+</body></html>
