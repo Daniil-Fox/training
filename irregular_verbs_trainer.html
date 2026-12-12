@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Irregular Verbs — тренажёр</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--ink:#20283a;--muted:#697386;--accent:#5b63d8;--accent2:#e9eaff;--line:#e2e6ef;--good:#168451;--bad:#c33e51}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:linear-gradient(120deg,#343b91,#6871e8);color:white;padding:28px 18px 24px;text-align:center}
+header h1{margin:0 0 6px;font-size:clamp(25px,5vw,36px)}header p{margin:0;opacity:.9}
+main{max-width:1000px;margin:22px auto;padding:0 15px 50px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+button,.tab{border:0;border-radius:12px;padding:11px 15px;font:inherit;font-weight:650;cursor:pointer;background:#e6e9f4;color:#30384c}
+.tab.active,button.primary{background:var(--accent);color:white}
+button:disabled{opacity:.45;cursor:not-allowed}
+.panel,.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 5px 20px #20283a0a}
+h2{font-size:22px;margin:0 0 8px}h3{margin:0 0 12px}.muted{color:var(--muted)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>*{flex:1}
+input[type=text],select{width:100%;padding:12px 13px;border:1.5px solid #cfd5e2;border-radius:10px;font:inherit;background:white;color:var(--ink)}
+label{display:block;font-weight:650;margin:13px 0 5px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.word{font-size:clamp(27px,6vw,42px);font-weight:800;letter-spacing:.3px;margin:18px 0}
+.pill{display:inline-block;background:var(--accent2);color:#454bb4;padding:4px 10px;border-radius:99px;font-size:13px;font-weight:700}
+.feedback{margin-top:12px;padding:11px 13px;border-radius:10px;font-weight:650}
+.good{background:#e5f6ed;color:var(--good)}.bad{background:#fff0f1;color:var(--bad)}
+.small{font-size:13px;color:var(--muted)}
+.stat{font-weight:750;color:#454bb4}
+.answerline{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:10px 0}
+.matchlist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.matchlist button{background:#f0f2f8;border:2px solid transparent;text-align:left;min-height:54px}
+.matchlist button.selected{border-color:var(--accent);background:var(--accent2)}
+.matchlist button.matched{background:#e5f6ed;color:var(--good);border-color:#a9dfc2}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;padding:9px;border-bottom:1px solid var(--line)}th{background:#f5f6fb}
+.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:12px}
+.flash{min-height:250px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;cursor:pointer}
+.flash .back{display:none}.flash.revealed .front{display:none}.flash.revealed .back{display:block}
+.hidden{display:none!important}
+@media(max-width:520px){.answerline{grid-template-columns:1fr}.matchlist{grid-template-columns:1fr}main{padding:0 10px 35px}.panel,.card{padding:15px}}
+</style>
+</head>
+<body>
+<header><h1>Irregular Verbs</h1><p>Тренажёр по словам с фотографий · 22 глагола · три формы + перевод</p></header>
+<main>
+<div class="tabs" id="tabs">
+<button class="tab active" data-tab="cards">Карточки</button>
+<button class="tab" data-tab="write">Письменно</button>
+<button class="tab" data-tab="translate">Перевод</button>
+<button class="tab" data-tab="match">Соответствия</button>
+<button class="tab" data-tab="list">Весь список</button>
+</div>
+<section id="cards" class="panel">
+<h2>Карточки для запоминания</h2><p class="muted">Нажми на карточку, чтобы увидеть остальные формы и перевод.</p>
+<div class="row"><span class="stat" id="cardCount">Карточка 1 из 22</span><button id="shuffleCards">Перемешать</button></div>
+<div class="card flash" id="flash" tabindex="0" role="button" aria-label="Показать ответ">
+<div class="front"><span class="pill">V1 · Infinitive</span><div class="word" id="frontWord">get</div><div class="muted">Нажми, чтобы открыть ответ</div></div>
+<div class="back"><span class="pill">V1 · V2 · V3</span><div class="word" id="backForms">get — got — got / gotten</div><div id="backRu"></div></div>
+</div>
+<div class="row" style="margin-top:12px"><button id="prevCard">← Назад</button><button class="primary" id="flipCard">Показать / скрыть</button><button id="nextCard">Дальше →</button></div>
+</section>
+<section id="write" class="panel hidden">
+<h2>Письменная тренировка: все три формы</h2><p class="muted">Впиши V1, V2 и V3. Можно отвечать в любом регистре.</p>
+<div class="row"><span class="stat" id="writeCount"></span><button id="newWrite">Другой глагол</button></div>
+<div class="word" id="writePrompt">получать</div><span class="pill" id="writeHint">Переведи с русского на английский</span>
+<div class="grid">
+<div><label for="w1">V1 — начальная форма</label><input id="w1" type="text" autocomplete="off"></div>
+<div><label for="w2">V2 — Past Simple</label><input id="w2" type="text" autocomplete="off"></div>
+<div><label for="w3">V3 — Past Participle</label><input id="w3" type="text" autocomplete="off"></div>
+</div>
+<div class="row" style="margin-top:14px"><button class="primary" id="checkWrite">Проверить</button><button id="showWrite">Показать ответ</button></div><div id="writeFeedback" aria-live="polite"></div>
+</section>
+<section id="translate" class="panel hidden">
+<h2>Перевод в обе стороны</h2><p class="muted">Переводи значение или одну из трёх английских форм — тренируй узнавание в обе стороны.</p>
+<div class="row"><span class="stat" id="transCount"></span><button id="newTrans">Следующее задание</button></div>
+<div class="word" id="transPrompt"></div><span class="pill" id="transDirection"></span>
+<label for="transAnswer">Твой ответ</label><input id="transAnswer" type="text" autocomplete="off">
+<div class="row" style="margin-top:13px"><button class="primary" id="checkTrans">Проверить</button><button id="revealTrans">Показать ответ</button></div><div id="transFeedback" aria-live="polite"></div>
+</section>
+<section id="match" class="panel hidden">
+<h2>Найди соответствия</h2><p class="muted">Слева — английские формы, справа — русские значения. Нажми на пару.</p>
+<div class="row"><span class="stat" id="matchScore">Найдено: 0 из 6</span><button id="restartMatch">Новая подборка</button></div>
+<div class="matchlist" style="margin-top:14px"><div id="matchLeft"></div><div id="matchRight"></div></div><div id="matchFeedback" aria-live="polite"></div>
+</section>
+<section id="list" class="panel hidden">
+<h2>Список всех глаголов</h2><p class="muted">Формы и переводы из группы на фотографиях. У get в V3 указаны оба варианта.</p>
+<label for="filter">Найти глагол или перевод</label><input id="filter" type="text" placeholder="Например, know или знать">
+<div class="tablewrap" style="margin-top:12px"><table><thead><tr><th>V1</th><th>V2</th><th>V3</th><th>Перевод</th></tr></thead><tbody id="verbRows"></tbody></table></div>
+</section>
+<p class="small" style="text-align:center;margin-top:18px">Подсказка: занимайся короткими подходами, а слова, в которых ошибся, повторяй ещё раз.</p>
+</main>
+<script>
+const verbs=[
+['get','got',['got','gotten'],'получать'],['give','gave',['given'],'давать'],['go','went',['gone'],'идти'],
+['grow','grew',['grown'],'расти'],['have','had',['had'],'иметь'],['hear','heard',['heard'],'слышать'],
+['hide','hid',['hidden'],'прятать(ся)'],['hit','hit',['hit'],'бить'],['hold','held',['held'],'держать'],
+['hurt','hurt',['hurt'],'обижать; делать больно'],['keep','kept',['kept'],'хранить'],['know','knew',['known'],'знать'],
+['fall','fell',['fallen'],'падать'],['feed','fed',['fed'],'кормить'],['feel','felt',['felt'],'чувствовать'],
+['fight','fought',['fought'],'сражаться; бороться'],['find','found',['found'],'находить'],['fly','flew',['flown'],'летать'],
+['forbid','forbade',['forbidden'],'запрещать'],['forget','forgot',['forgotten'],'забывать'],
+['forgive','forgave',['forgiven'],'прощать'],['freeze','froze',['frozen'],'замерзать; замораживать']
+];
+const $=id=>document.getElementById(id);
+const norm=s=>s.trim().toLowerCase().replace(/\s+/g,' ');
+const forms=v=>[v[0],v[1],...v[2]].join(' / ');
+function shuffle(a){return [...a].sort(()=>Math.random()-.5)}
+function showTab(name){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));['cards','write','translate','match','list'].forEach(id=>$(id).classList.toggle('hidden',id!==name))}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
+// Flash cards
+let deck=shuffle(verbs),ci=0;
+function renderCard(){$('cardCount').textContent=`Карточка ${ci+1} из ${deck.length}`;$('frontWord').textContent=deck[ci][0];$('backForms').textContent=forms(deck[ci]);$('backRu').textContent=deck[ci][3];$('flash').classList.remove('revealed')}
+$('flash').onclick=()=> $('flash').classList.toggle('revealed');$('flipCard').onclick=()=> $('flash').classList.toggle('revealed');
+$('prevCard').onclick=()=>{ci=(ci-1+deck.length)%deck.length;renderCard()};
+$('nextCard').onclick=()=>{ci=(ci+1)%deck.length;renderCard()};
+$('shuffleCards').onclick=()=>{deck=shuffle(verbs);ci=0;renderCard()};
+// Written
+let wi=0,writeDeck=[];
+function nextWrite(){writeDeck=shuffle(verbs);wi=0;pickWrite()}
+function pickWrite(){if(wi>=writeDeck.length){writeDeck=shuffle(verbs);wi=0}let v=writeDeck[wi++];$('writePrompt').textContent=v[3];$('writeCount').textContent=`Задание ${wi} · всего ${verbs.length}`;$('writeHint').textContent='Переведи с русского на английский';['w1','w2','w3'].forEach(id=>$(id).value='');$('writeFeedback').innerHTML='';$('w1').focus()}
+$('newWrite').onclick=pickWrite;
+function writeCheck(reveal=false){let v=writeDeck[wi-1];let expected=[v[0],v[1],v[2].join(' / ')];let got=[$('w1').value,$('w2').value,$('w3').value];let ok=[norm(got[0])===v[0],norm(got[1])===v[1],v[2].includes(norm(got[2]))];if(reveal){$('writeFeedback').innerHTML=`<div class="feedback good">Ответ: ${forms(v)} — ${v[3]}</div>`;return}let labels=['V1','V2','V3'];$('writeFeedback').innerHTML=`<div class="feedback ${ok.every(Boolean)?'good':'bad'}">${ok.every(Boolean)?'Отлично! Все формы верны.':'Проверь формы: '+ok.map((x,i)=>x?'':labels[i]).filter(Boolean).join(', ')}</div><div class="small">Правильный ответ: ${forms(v)} — ${v[3]}</div>`}
+$('checkWrite').onclick=()=>writeCheck();$('showWrite').onclick=()=>writeCheck(true);
+// Translation: Russian -> base form, or one English form -> Russian
+let tv,mode;
+function nextTrans(){tv=verbs[Math.floor(Math.random()*verbs.length)];mode=Math.random()<.5?'ru':'en';$('transCount').textContent='Новое задание';$('transPrompt').textContent=mode==='ru'?tv[3]:[tv[0],tv[1],tv[2][0]][Math.floor(Math.random()*3)];$('transDirection').textContent=mode==='ru'?'Русский → английский (V1)':'Английский → русский';$('transAnswer').value='';$('transFeedback').innerHTML='';}
+$('newTrans').onclick=nextTrans;
+function checkTrans(reveal=false){let expected=mode==='ru'?tv[0]:tv[3];if(reveal){$('transFeedback').innerHTML=`<div class="feedback good">Ответ: ${expected}. Все формы: ${forms(tv)}.</div>`;return}let ok=norm($('transAnswer').value)===norm(expected);$('transFeedback').innerHTML=`<div class="feedback ${ok?'good':'bad'}">${ok?'Верно!':'Пока не совпало.'} Правильный ответ: ${expected}. <br>Формы: ${forms(tv)}</div>`}
+$('checkTrans').onclick=()=>checkTrans();$('revealTrans').onclick=()=>checkTrans(true);
+// Matching pairs
+let pairs=[],leftPick=null,rightPick=null,matched=0;
+function restartMatch(){pairs=shuffle(verbs).slice(0,6);matched=0;leftPick=rightPick=null;$('matchScore').textContent='Найдено: 0 из 6';$('matchFeedback').innerHTML='';$('matchLeft').innerHTML='';$('matchRight').innerHTML='';
+shuffle(pairs).forEach(v=>{let b=document.createElement('button');b.textContent=forms(v);b.dataset.key=v[0];b.onclick=()=>selectMatch('l',b);$('matchLeft').append(b)});
+shuffle(pairs).forEach(v=>{let b=document.createElement('button');b.textContent=v[3];b.dataset.key=v[0];b.onclick=()=>selectMatch('r',b);$('matchRight').append(b)})}
+function selectMatch(side,b){if(b.classList.contains('matched'))return;let container=side==='l'?'matchLeft':'matchRight';$(container).querySelectorAll('button').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');if(side==='l')leftPick=b;else rightPick=b;if(leftPick&&rightPick){if(leftPick.dataset.key===rightPick.dataset.key){leftPick.classList.add('matched');rightPick.classList.add('matched');leftPick.classList.remove('selected');rightPick.classList.remove('selected');matched++;$('matchScore').textContent=`Найдено: ${matched} из 6`;if(matched===6)$('matchFeedback').innerHTML='<div class="feedback good">Все пары найдены! Отличная работа.</div>'}else{$('matchFeedback').innerHTML='<div class="feedback bad">Это не пара. Попробуй ещё раз.</div>'}leftPick=null;rightPick=null}}
+$('restartMatch').onclick=restartMatch;
+// Full list
+function renderList(){let q=norm($('filter').value);$('verbRows').innerHTML='';verbs.filter(v=>v.join(' ').toLowerCase().includes(q)||v[2].join(' ').includes(q)).forEach(v=>{let tr=document.createElement('tr');[v[0],v[1],v[2].join(' / '),v[3]].forEach(x=>{let td=document.createElement('td');td.textContent=x;tr.append(td)});$('verbRows').append(tr)})}
+$('filter').addEventListener('input',renderList);
+renderCard();nextWrite();nextTrans();restartMatch();renderList();
+</script>
+</body></html>
