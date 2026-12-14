@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Unit 3 · Lesson 8 — 自我介绍</title><style>
+:root{--ink:#203044;--muted:#66758a;--blue:#2764a5;--pale:#edf5ff;--gold:#ffcf5a;--green:#25845b;--red:#c34d4d}
+*{box-sizing:border-box}body{margin:0;background:#f3f6fb;color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:linear-gradient(120deg,#174b7a,#3279b7);color:white;padding:25px max(18px,calc((100% - 1050px)/2))}
+header h1{margin:0 0 5px;font-size:clamp(23px,4vw,34px)}header p{margin:0;color:#e4efff}
+main{max-width:1050px;margin:22px auto;padding:0 16px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+button{border:0;border-radius:12px;padding:11px 15px;background:#e4edf8;color:#23415f;font-weight:650;cursor:pointer;font-size:15px}
+button:hover{filter:brightness(.97)}button:focus-visible{outline:3px solid #f1b934;outline-offset:2px}
+button.active,.primary{background:var(--blue);color:white}.soft{background:#fff;border:1px solid #d8e2ef}
+.panel{background:white;border:1px solid #e0e8f1;border-radius:18px;padding:clamp(16px,3vw,26px);box-shadow:0 5px 20px #18395b0c}
+.hidden{display:none!important}.muted{color:var(--muted)}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.space{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.bighan{font-family:"Noto Sans CJK SC","Microsoft YaHei",sans-serif;font-size:clamp(56px,12vw,92px);line-height:1.2}
+.pinyin{font-size:23px;color:#2764a5}.translation{font-size:19px}.progress{height:9px;background:#e8eef5;border-radius:20px;overflow:hidden;margin:12px 0}.progress span{display:block;height:100%;background:#48a77a;width:0;transition:.2s}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:15px 0}
+.tile{border:1px solid #dce5ef;border-radius:14px;padding:14px;background:#fbfdff;text-align:center}
+.tile .han{font-size:34px;font-family:"Noto Sans CJK SC","Microsoft YaHei",sans-serif}
+.choice{display:block;width:100%;text-align:left;margin:8px 0;background:#f5f8fc;border:1px solid #dce5ef}
+.choice.correct{background:#e8f7ef;border-color:#76c49a}.choice.wrong{background:#fff0f0;border-color:#e4a0a0}
+.feedback{margin:12px 0;padding:12px 14px;border-radius:12px;background:#f1f5fa;min-height:48px}
+.matchgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.matchgrid button{text-align:center;min-height:56px;background:#f7f9fc;border:1px solid #dce5ef}
+.matchgrid button.selected{outline:3px solid #f1c34d;background:#fff8df}.matchgrid button.matched{background:#e6f6ed;border-color:#76c49a;opacity:.7}
+input{font:inherit;padding:12px;border:1px solid #cbd7e5;border-radius:10px;width:min(100%,360px)}
+.small{font-size:13px}.score{font-weight:750;color:#1d754f}.sentence{font-size:25px;line-height:1.8;min-height:54px;font-family:"Noto Sans CJK SC","Microsoft YaHei",sans-serif}
+footer{text-align:center;color:#718096;padding:22px;font-size:13px}
+@media(max-width:520px){.matchgrid{grid-template-columns:1fr 1fr}.matchgrid button{padding:9px 5px;font-size:13px}}
+</style></head>
+<body><header><h1>Unit 3 · Lesson 8 — 自我介绍</h1><p>Тренажёр по теме «Самопредставление»: лексика, чтение, аудирование и грамматика.</p></header>
+<main>
+<div class="panel space"><div><strong>Мой прогресс</strong><div class="muted small">За правильные ответы начисляются звёзды.</div></div><div class="score" id="score">⭐ 0</div></div>
+<div class="progress"><span id="bar"></span></div>
+<nav class="tabs" aria-label="Разделы тренажёра">
+<button class="active" data-tab="cards">1. Карточки</button><button data-tab="read">2. Читаем</button>
+<button data-tab="listen">3. Слушаем</button><button data-tab="matchpy">4. Иероглиф — пиньинь</button>
+<button data-tab="matchru">5. Иероглиф — перевод</button><button data-tab="sentences">6. Собираем фразы</button>
+</nav>
+<section id="cards" class="panel">
+<div class="space"><div><h2>Карточки для запоминания</h2><p class="muted">Посмотри на иероглиф, прочитай вслух, затем открой ответ.</p></div><span id="cardcount" class="muted"></span></div>
+<div class="tile" style="padding:25px"><div class="bighan" id="cardhan">我</div><div id="cardanswer" class="hidden"><div class="pinyin" id="cardpy"></div><div class="translation" id="cardru"></div></div></div>
+<div class="row" style="justify-content:center;margin-top:14px"><button class="soft" id="reveal">Показать чтение и значение</button><button class="soft" id="speakcard">🔊 Послушать</button><button class="primary" id="nextcard">Следующая карточка →</button></div>
+</section>
+<section id="read" class="panel hidden"><h2>Узнай слово по чтению</h2><p class="muted">Прочитай пиньинь и выбери подходящие иероглифы.</p><div class="tile"><div class="pinyin" id="readpy"></div><div id="readopts"></div></div><div id="readfb" class="feedback">Выбери один ответ.</div><button class="primary" id="readnext">Следующее слово</button></section>
+<section id="listen" class="panel hidden"><h2>Слушаем и узнаём</h2><p class="muted">Нажми на динамик, послушай произношение и выбери услышанное слово.</p><button class="primary" id="playlisten">🔊 Прослушать слово</button><div id="listenopts" style="margin-top:12px"></div><div id="listenfb" class="feedback">Готов? Слушай внимательно!</div><button class="soft" id="listenagain">Повторить звук</button><button class="primary" id="listennext">Следующее</button></section>
+<section id="matchpy" class="panel hidden"><h2>Сопоставь иероглиф и пиньинь</h2><p class="muted">Нажми на иероглиф слева, затем на соответствующее чтение справа.</p><div class="matchgrid" id="pygrid"></div><div id="pyfb" class="feedback">Найди все пары.</div><button class="primary" id="newpy">Перемешать пары</button></section>
+<section id="matchru" class="panel hidden"><h2>Сопоставь иероглиф и значение</h2><p class="muted">Нажми на иероглиф, а затем на его перевод.</p><div class="matchgrid" id="rugrid"></div><div id="rufb" class="feedback">Найди все пары.</div><button class="primary" id="newru">Перемешать пары</button></section>
+<section id="sentences" class="panel hidden"><h2>Составь предложение</h2><p class="muted">Нажимай на карточки со словами в правильном порядке. Потом проверь себя.</p><div class="tile"><div class="muted" id="hint"></div><div class="sentence" id="built"></div><div id="wordbank" class="row" style="justify-content:center"></div></div><div class="row" style="margin-top:14px"><button class="soft" id="clearbuild">Начать заново</button><button class="primary" id="checkbuild">Проверить</button><button class="soft" id="nextsentence">Другая фраза →</button></div><div id="sentencefb" class="feedback">Собери предложение.</div></section>
+<div class="panel" style="margin-top:16px"><h3>Подсказка по грамматике</h3><div id="grammar"></div><p class="muted small">В учебнике приведён пример: 我叫王小明，今年十三岁。我没有兄弟姐妹。我是在一九九三年出生。我的生日是十二月八日。我是中学生。我上七年级。我住在香港。</p></div>
+</main><footer>Учебный тренажёр • Можно заниматься по 5–10 минут за раз.</footer>
+<script>
+const DATA={"vocab": [{"han": "我", "py": "wǒ", "ru": "я"}, {"han": "叫", "py": "jiào", "ru": "зваться; меня зовут"}, {"han": "今年", "py": "jīnnián", "ru": "в этом году"}, {"han": "十三岁", "py": "shísān suì", "ru": "тринадцать лет"}, {"han": "没有", "py": "méiyǒu", "ru": "не иметь; нет"}, {"han": "兄", "py": "xiōng", "ru": "старший брат (элемент слова)"}, {"han": "兄弟姐妹", "py": "xiōngdì jiěmèi", "ru": "братья и сёстры"}, {"han": "在", "py": "zài", "ru": "находиться; в (месте)"}, {"han": "一九九三年", "py": "yījiǔjiǔsān nián", "ru": "1993 год"}, {"han": "出生", "py": "chūshēng", "ru": "родиться"}, {"han": "我的生日", "py": "wǒ de shēngrì", "ru": "мой день рождения"}, {"han": "十二月八日", "py": "shí'èryuè bā rì", "ru": "8 декабря"}, {"han": "是", "py": "shì", "ru": "быть; являться"}, {"han": "中学生", "py": "zhōngxuéshēng", "ru": "ученик средней школы"}, {"han": "上", "py": "shàng", "ru": "учиться в; посещать (класс)"}, {"han": "七年级", "py": "qī niánjí", "ru": "7-й класс"}, {"han": "住在", "py": "zhù zài", "ru": "жить в"}, {"han": "香港", "py": "Xiānggǎng", "ru": "Гонконг"}, {"han": "没", "py": "méi", "ru": "не; нет"}, {"han": "中", "py": "zhōng", "ru": "середина; средний"}, {"han": "学", "py": "xué", "ru": "учиться; изучать"}, {"han": "学生", "py": "xuésheng", "ru": "ученик; студент"}, {"han": "级", "py": "jí", "ru": "класс; ступень"}, {"han": "年级", "py": "niánjí", "ru": "класс (год обучения)"}], "sentences": [{"hint": "Меня зовут Ван Сяомин.", "words": ["我", "叫", "王小明"], "answer": "我叫王小明"}, {"hint": "В этом году мне 13 лет.", "words": ["今年", "十三岁", "我"], "answer": "我今年十三岁"}, {"hint": "У меня нет братьев и сестёр.", "words": ["没有", "我", "兄弟姐妹"], "answer": "我没有兄弟姐妹"}, {"hint": "Я ученик средней школы.", "words": ["是", "我", "中学生"], "answer": "我是中学生"}, {"hint": "Я учусь в 7-м классе.", "words": ["七年级", "上", "我"], "answer": "我上七年级"}, {"hint": "Я живу в Гонконге.", "words": ["香港", "住在", "我"], "answer": "我住在香港"}]};
+const GRAMMAR=["<b>是 (shì)</b> — «быть / являться»: 我是中学生 — Я ученик средней школы.", "<b>有 (yǒu)</b> — «иметь»: 我有… — У меня есть…; <b>没有 (méiyǒu)</b> — «не иметь»: 我没有兄弟姐妹 — У меня нет братьев и сестёр.", "<b>上 + класс</b>: 我上七年级 — Я учусь в 7-м классе.", "<b>叫</b> используется в представлении: 我叫王小明 — Меня зовут Ван Сяомин."];
+let score=0, card=0, readIndex=0, listenIndex=0, pyPairs=[],ruPairs=[],pySel=null,ruSel=null,matchedPy=new Set(),matchedRu=new Set(),sentIndex=0,built=[];
+const $=id=>document.getElementById(id);
+function shuffle(a){return [...a].sort(()=>Math.random()-.5)}
+function award(){score++;$('score').textContent='⭐ '+score;$('bar').style.width=Math.min(100,score*4)+'%'}
+function speak(text){if(!('speechSynthesis' in window)){alert('Озвучивание не поддерживается этим браузером.');return}speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(text);u.lang='zh-CN';u.rate=.82;speechSynthesis.speak(u)}
+function tab(name){document.querySelectorAll('main section').forEach(x=>x.classList.add('hidden'));$(name).classList.remove('hidden');document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===name))}
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
+function showCard(){let v=DATA.vocab[card%DATA.vocab.length];$('cardhan').textContent=v.han;$('cardpy').textContent=v.py;$('cardru').textContent=v.ru;$('cardanswer').classList.add('hidden');$('reveal').textContent='Показать чтение и значение';$('cardcount').textContent=(card%DATA.vocab.length+1)+' / '+DATA.vocab.length}
+$('reveal').onclick=()=>{$('cardanswer').classList.toggle('hidden');$('reveal').textContent=$('cardanswer').classList.contains('hidden')?'Показать чтение и значение':'Скрыть ответ'};
+$('speakcard').onclick=()=>speak(DATA.vocab[card%DATA.vocab.length].han);
+$('nextcard').onclick=()=>{card++;showCard()};
+function quiz(type){let idx=type==='read'?readIndex:listenIndex,v=DATA.vocab[idx%DATA.vocab.length],pool=shuffle(DATA.vocab.filter(x=>x.han!==v.han)).slice(0,3);let opts=shuffle([v,...pool]);let target=type==='read'?'readopts':'listenopts';$(type==='read'?'readpy':'listenfb').textContent=type==='read'?v.py:'Послушай слово и выбери его.';$(target).innerHTML='';opts.forEach(o=>{let b=document.createElement('button');b.className='choice';b.textContent=type==='read'?o.han:o.han+' — '+o.py;b.onclick=()=>{let ok=o.han===v.han;b.classList.add(ok?'correct':'wrong');$(type==='read'?'readfb':'listenfb').textContent=ok?'Верно! '+v.han+' — '+v.ru:'Попробуй ещё раз. Подсказка: '+v.py;if(ok)award();[...$(target).children].forEach(x=>x.disabled=true)};$(target).appendChild(b)});if(type==='listen')$('listenfb').textContent='Нажми «Прослушать слово», затем выбери ответ.'}
+$('readnext').onclick=()=>{readIndex++;quiz('read')};
+$('playlisten').onclick=()=>speak(DATA.vocab[listenIndex%DATA.vocab.length].han);
+$('listenagain').onclick=()=>speak(DATA.vocab[listenIndex%DATA.vocab.length].han);
+$('listennext').onclick=()=>{listenIndex++;quiz('listen')};
+function makeMatch(kind){let isPy=kind==='py',grid=$(isPy?'pygrid':'rugrid'),fb=$(isPy?'pyfb':'rufb');let sample=shuffle(DATA.vocab).slice(0,Math.min(5,DATA.vocab.length));let left=shuffle(sample),right=shuffle(sample);let selected=null,done=new Set();grid.innerHTML='';(isPy?matchedPy:matchedRu).clear();left.forEach((v,i)=>{let b=document.createElement('button');b.textContent=v.han;b.dataset.han=v.han;b.onclick=()=>pick(b);grid.appendChild(b)});right.forEach(v=>{let b=document.createElement('button');b.textContent=isPy?v.py:v.ru;b.dataset.han=v.han;b.onclick=()=>pick(b);grid.appendChild(b)});function pick(b){if(b.classList.contains('matched'))return;if(!selected){selected=b;b.classList.add('selected');return}if(selected===b){b.classList.remove('selected');selected=null;return}let a=selected;selected=null;a.classList.remove('selected');if(a.dataset.han===b.dataset.han){a.classList.add('matched');b.classList.add('matched');if(!done.has(b.dataset.han)){done.add(b.dataset.han);award()}fb.textContent='Отлично! Найдена пара: '+b.dataset.han;if(done.size===sample.length)fb.textContent='Все пары найдены! Молодец!'}else{fb.textContent='Не совпало. Попробуй другую пару.'}}}
+$('newpy').onclick=()=>makeMatch('py');$('newru').onclick=()=>makeMatch('ru');
+function showSentence(){let s=DATA.sentences[sentIndex%DATA.sentences.length];built=[];$('hint').textContent=s.hint;$('built').textContent='';$('sentencefb').textContent='Собери предложение.';$('wordbank').innerHTML='';shuffle(s.words).forEach((w,i)=>{let b=document.createElement('button');b.className='soft';b.textContent=w;b.onclick=()=>{if(b.disabled)return;built.push(w);b.disabled=true;$('built').textContent=built.join(' ');};$('wordbank').appendChild(b)})}
+$('clearbuild').onclick=()=>showSentence();
+$('checkbuild').onclick=()=>{let s=DATA.sentences[sentIndex%DATA.sentences.length],ok=built.join('')===s.answer.replaceAll(' ','');let norm=x=>x.replaceAll(' ','');ok=norm(built.join(''))===norm(s.answer);$('sentencefb').textContent=ok?'Правильно! '+s.answer:'Пока не получилось. Проверь порядок слов и попробуй ещё раз.';if(ok)award()};
+$('nextsentence').onclick=()=>{sentIndex++;showSentence()};
+$('grammar').innerHTML=GRAMMAR.map(x=>'<p>'+x+'</p>').join('');
+showCard();quiz('read');quiz('listen');makeMatch('py');makeMatch('ru');showSentence();
+</script></body></html>
